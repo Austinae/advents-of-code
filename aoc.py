@@ -15,6 +15,7 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import statistics
 import subprocess
 import sys
@@ -27,6 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.resolve()
 BASE_URL = "https://adventofcode.com"
+# Commit message style for `make publish`. Change it here.
+COMMIT_MESSAGE = "{year}/day{day:02d}: solve part {part}"
 
 TEMPLATE = '''\
 """Advent of Code {year} - Day {day:02d}."""
@@ -329,11 +332,13 @@ def cmd_submit(args) -> None:
     body = articles(page.replace("<main>", '<article class="day-desc">').replace("</main>", "</article>"))
     text = re.sub(r"<[^>]+>", "", body[0] if body else page)
     print(re.sub(r"\s+", " ", html.unescape(text)).strip()[:400])
-    if "right answer" in text:
-        save_answer(year, day, part, answer)
-        if part == 1:
-            # Part 2 unlocks now, so pull it straight into problem.md.
-            cmd_problem(args)
+    if "right answer" not in text:
+        # Non-zero exit stops `make submit` before it publishes anything.
+        raise SystemExit("Not accepted, so nothing was saved or published.")
+    save_answer(year, day, part, answer)
+    if part == 1:
+        # Part 2 unlocks now, so pull it straight into problem.md.
+        cmd_problem(args)
 
 
 def save_answer(year: int, day: int, part: int, answer: str) -> None:
@@ -343,6 +348,35 @@ def save_answer(year: int, day: int, part: int, answer: str) -> None:
     data[str(part)] = answer
     path.write_text(json.dumps(data, indent=2) + "\n")
     print(f"saved part {part} answer to {path.relative_to(ROOT)}")
+
+
+def cmd_publish(args) -> None:
+    """Commit and push this day's solution.py. Nothing else is staged or committed."""
+    year, day = resolve(args)
+    part = args.part or (int(os.environ["PART"]) if os.getenv("PART") else None)
+    if part is None:
+        raise SystemExit("Set PART in .env, or pass P=1 or P=2, to publish.")
+    solution = str((day_dir(year, day) / "solution.py").relative_to(ROOT))
+    message = COMMIT_MESSAGE.format(year=year, day=day, part=part)
+
+    def git(*cmd: str) -> int:
+        print("$ git " + shlex.join(cmd))
+        if args.dry_run:
+            return 0
+        return subprocess.run(["git", *cmd], cwd=ROOT).returncode
+
+    if git("add", "--", solution):
+        raise SystemExit("git add failed.")
+    if not args.dry_run:
+        unchanged = subprocess.run(["git", "diff", "--cached", "--quiet", "--", solution], cwd=ROOT).returncode == 0
+        if unchanged:
+            print("solution.py has no new changes, nothing to commit or push.")
+            return
+    # A path after -- commits only that file, so other staged work stays untouched.
+    if git("commit", "-m", message, "--", solution):
+        raise SystemExit("git commit failed.")
+    if git("push"):
+        raise SystemExit("git push failed. The commit is saved locally.")
 
 
 def _part_done(tree: ast.AST, source: str, part: int) -> bool:
@@ -454,6 +488,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("-n", "--repeat", type=int, default=1, help="repeat for timing")
     submit = add("submit", cmd_submit, "submit an answer", part=True)
     submit.add_argument("-a", "--answer", help="answer to submit (default: run solution)")
+    publish = add("publish", cmd_publish, "git add, commit and push solution.py", part=True)
+    publish.add_argument("-n", "--dry-run", action="store_true", help="print the git commands only")
     status = add("status", cmd_status, "progress overview (current event year by default)")
     status.add_argument("-a", "--all", action="store_true", help="show every year")
     add("open", cmd_open, "open the puzzle page in the browser")

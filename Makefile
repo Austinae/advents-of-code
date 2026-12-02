@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install setup new input problem run test bench submit status open clean
+.PHONY: help install setup new input problem run test bench submit publish status open clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -45,8 +45,12 @@ test: ## Run solution on the sample input
 bench: ## Run solution 20 times and report best / median time
 	$(AOC) run $(OPTS) $(if $(P),-p $(P)) -n $(or $(N),20)
 
-submit: ## Submit an answer for PART in .env (or P=1|2); ANSWER=x or runs your solution
+submit: ## Submit an answer for PART in .env (or P=1|2), then publish if correct
 	$(AOC) submit $(OPTS) $(if $(P),-p $(P)) $(if $(ANSWER),-a $(ANSWER))
+	@$(MAKE) --no-print-directory publish
+
+publish: ## Commit and push solution.py (DRY=1 prints the git commands only)
+	$(AOC) publish $(OPTS) $(if $(P),-p $(P)) $(if $(DRY),-n)
 
 status: ## Progress for the current event year (Dec 1 to Nov 30); ALL=1 for every year
 	$(AOC) status $(if $(YEAR),-y $(YEAR)) $(if $(ALL),-a)

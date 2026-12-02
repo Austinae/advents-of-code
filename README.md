@@ -25,7 +25,7 @@ make install
 make setup     # scaffold + input + problem + sample
 make test      # run on sample input
 make run       # run on real input
-make submit           # uses PART from .env
+make submit           # uses PART from .env, then commits and pushes solution.py if correct
 make problem           # adds part 2 to problem.md once unlocked
 ```
 
