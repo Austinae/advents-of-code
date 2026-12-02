@@ -109,13 +109,14 @@ def pairwise(iterable: Iterable[T]) -> Iterator[tuple[T, T]]:
         yield first, second
 
 
-# Locate and read the `input.txt` for a specific day (00-padded), defaulting to
-# the repository root as the base path.
+# Locate and read the `input.txt` for a specific year/day.
 # Example:
-#   read_input_for_day(3) -> contents of day03/input.txt without trailing "\n"
-def read_input_for_day(day: int, *, base: Path | None = None) -> str:
-    """Read input.txt for a given day (relative to repo root by default)."""
-    base = base or Path(__file__).parent
-    path = base / f"day{day:02d}" / "input.txt"
-    return read_text(path)
-    
+#   read_input_for_day(2025, 3) -> contents of 2025/day03/input.txt without trailing "\n"
+def read_input_for_day(year: int, day: int) -> str:
+    """Read <year>/dayNN/input.txt relative to the repo root."""
+    return read_text(Path(__file__).parent / str(year) / f"day{day:02d}" / "input.txt")
+
+
+# Neighbour offsets as (row, col) for grid puzzles.
+DIRS4 = ((-1, 0), (0, 1), (1, 0), (0, -1))
+DIRS8 = DIRS4 + ((-1, 1), (1, 1), (1, -1), (-1, -1))
