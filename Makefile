@@ -49,7 +49,7 @@ submit: ## Submit an answer for PART in .env (or P=1|2), then publish if correct
 	$(AOC) submit $(OPTS) $(if $(P),-p $(P)) $(if $(ANSWER),-a $(ANSWER))
 	@$(MAKE) --no-print-directory publish
 
-publish: ## Commit and push solution.py (DRY=1 prints the git commands only)
+publish: ## Commit and push this day's folder (DRY=1 prints the git commands only)
 	$(AOC) publish $(OPTS) $(if $(P),-p $(P)) $(if $(DRY),-n)
 
 status: ## Progress for the current event year (Dec 1 to Nov 30); ALL=1 for every year

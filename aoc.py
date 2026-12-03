@@ -349,12 +349,12 @@ def save_answer(year: int, day: int, part: int, answer: str) -> None:
 
 
 def cmd_publish(args) -> None:
-    """Commit and push this day's solution.py. Nothing else is staged or committed."""
+    """Commit and push all files in this day's folder. Git ignores files such as input.txt and answers.json."""
     year, day = resolve(args)
     part = args.part or (int(os.environ["PART"]) if os.getenv("PART") else None)
     if part is None:
         raise SystemExit("Set PART in .env, or pass P=1 or P=2, to publish.")
-    solution = str((day_dir(year, day) / "solution.py").relative_to(ROOT))
+    solution = str(day_dir(year, day).relative_to(ROOT))
     message = COMMIT_MESSAGE.format(year=year, day=day, part=part)
 
     def git(*cmd: str) -> int:
@@ -368,9 +368,9 @@ def cmd_publish(args) -> None:
     if not args.dry_run:
         unchanged = subprocess.run(["git", "diff", "--cached", "--quiet", "--", solution], cwd=ROOT).returncode == 0
         if unchanged:
-            print("solution.py has no new changes, nothing to commit or push.")
+            print(f"{solution} has no new changes, nothing to commit or push.")
             return
-    # A path after -- commits only that file, so other staged work stays untouched.
+    # A path after -- commits only this day's folder, so other staged work stays untouched.
     if git("commit", "-m", message, "--", solution):
         raise SystemExit("git commit failed.")
     if git("push"):
@@ -486,7 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("-n", "--repeat", type=int, default=1, help="repeat for timing")
     submit = add("submit", cmd_submit, "submit an answer", part=True)
     submit.add_argument("-a", "--answer", help="answer to submit (default: run solution)")
-    publish = add("publish", cmd_publish, "git add, commit and push solution.py", part=True)
+    publish = add("publish", cmd_publish, "git add, commit and push this day's folder", part=True)
     publish.add_argument("-n", "--dry-run", action="store_true", help="print the git commands only")
     status = add("status", cmd_status, "progress overview (current event year by default)")
     status.add_argument("-a", "--all", action="store_true", help="show every year")
