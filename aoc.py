@@ -34,8 +34,6 @@ COMMIT_MESSAGE = "{year}/day{day:02d}: solve part {part}"
 TEMPLATE = '''\
 """Advent of Code {year} - Day {day:02d}."""
 
-from __future__ import annotations
-
 from utils import DIRS4, DIRS8, grid, lines, numbers  # noqa: F401
 
 
