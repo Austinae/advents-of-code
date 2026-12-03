@@ -2,6 +2,7 @@
 
 from utils import DIRS4, DIRS8, grid, lines, numbers  # noqa: F401
 from itertools import pairwise
+from collections import Counter
 
 WAYPOINTS = "roygbv"
 
@@ -9,23 +10,15 @@ class Solution:
 	def parse(self, raw: str):
 		return raw.splitlines()[0]
 
-	def distance(self, a, b):
-		if a < b:
-			return b - a
-		elif a == b:
-			return 6
-		else:
-			return 6 - a + b
-
 	def part1(self, data):
-		d = {v:i+1 for i,v in enumerate(WAYPOINTS)}
-		data = "r" + data
-		pairs = list(pairwise(data))
-		distances = []
-		for first, second in pairs:
-			distances.append(self.distance(d[first], d[second]))
-		return sum(distances)
-			
+		positions = [WAYPOINTS.index(letter) for letter in "r" + data]
+		total = 0
+		for start, end in pairwise(positions):
+			total += ((end - start) % 6) or 6
+		return total
 
 	def part2(self, data):
-			raise NotImplementedError
+		ordered = "".join(sorted(data, key=WAYPOINTS.index, reverse=True))
+		reds = ordered.count("r")
+		program = "r" * reds + ordered.replace("r", "")
+		return self.part1(program)
