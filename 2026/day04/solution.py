@@ -21,7 +21,7 @@ class Solution:
         return sum(self._min_period(line) for line in data)
 
     def part2(self, data):
-        raise NotImplementedError
+        return self._min_period("".join(data))
 
 
 '''
