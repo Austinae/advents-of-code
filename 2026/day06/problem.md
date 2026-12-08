@@ -95,3 +95,13 @@ After flipping and rotating the grid appropriately to line up those lights at th
 In the above example, if you were to instead place the light with ID `1` at `11,20`, place the light with ID `2` at `10,22`, and place the light with ID `3` at `12,20`, then the light with ID `7` would end up at coordinates `*12,22*`. (This example uses much smaller coordinates for light IDs `1`, `2`, and `3` because it unfolds into a much smaller shape than your actual input. Your actual input should use the three coordinates in the list above.)
 
 Once the lighting system is correctly positioned, *what are the coordinates of the light with ID `2026`?*
+
+## Summary (simple) — Part Two
+
+Input is the same wire lists as part one. They still form one square orthogonal grid. The grid may be rotated or flipped. You must place it on a plane.
+
+Three anchor lights fix the pose on the real input. Light 1 goes at (47, 30). Light 2 goes at (29, 59). Light 3 goes at (56, 35). Coordinates are x,y. Adjacent lights on a wire stay one unit apart in the plane.
+
+Find the rigid map from grid cells to coordinates that hits those three anchors. Report x,y for light ID 2026.
+
+Toy example (small anchors, same 3×3 shape as part one): put light 1 at (11, 20), light 2 at (10, 22), light 3 at (12, 20). Then light 7 lands at (12, 22). Use the big anchor triple on your real input, not the toy numbers.
