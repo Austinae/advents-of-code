@@ -71,10 +71,10 @@ class Solution:
     def parse(self, raw: str):
         return raw.splitlines()
 
-    def part1(self, data) -> tuple[int,int]:
+    def part1(self, data):
         lf = LavaFlows(data)
         x,y=lf.solve("SHOVEL")
-        return f"{str(x),str(y)}"
+        return f"{x},{y}"
 
     def part2(self, data):
         raise NotImplementedError
