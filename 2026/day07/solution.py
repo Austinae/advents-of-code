@@ -73,7 +73,8 @@ class Solution:
 
     def part1(self, data) -> tuple[int,int]:
         lf = LavaFlows(data)
-        return lf.solve("SHOVEL")
+        x,y=lf.solve("SHOVEL")
+        return f"{str(x),str(y)}"
 
     def part2(self, data):
         raise NotImplementedError
